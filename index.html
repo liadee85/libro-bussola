@@ -1,0 +1,36 @@
+<div id="flipbook-app">
+<style>
+:root{--green:#096b5e;--cream:#f4f0e5;--ink:#17201f;--shadow:rgba(0,0,0,.24)}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(135deg,#dfe9e5,#f6f2e8);font-family:Segoe UI,Arial,sans-serif;color:var(--ink)}
+#flipbook-app{min-height:100vh;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#075e53;color:#fff;box-shadow:0 2px 8px #0003;z-index:3}
+.title{font-weight:700;flex:1;min-width:220px} button,.pageInput{border:1px solid #ffffff55;border-radius:8px;background:#fff;color:#064e46;padding:8px 11px;font-weight:650;cursor:pointer} button:disabled{opacity:.4;cursor:not-allowed} button:focus-visible,.pageInput:focus-visible{outline:3px solid #ffd54f;outline-offset:2px} .pageInput{width:64px;text-align:center;padding:8px 4px} .counter{white-space:nowrap}
+.stage{flex:1;display:grid;place-items:center;padding:18px;overflow:hidden}
+.book{position:relative;display:flex;justify-content:center;align-items:center;gap:3px;max-width:1180px;width:100%;perspective:1600px;user-select:none}
+.page{position:relative;background:white;box-shadow:0 14px 35px var(--shadow);overflow:hidden;transition:transform .28s ease,opacity .28s ease;max-height:calc(100vh - 120px)}
+.page img{display:block;width:100%;height:100%;object-fit:contain;background:white} .page.left{transform-origin:right center} .page.right{transform-origin:left center} .page.turning.left{transform:rotateY(-7deg)} .page.turning.right{transform:rotateY(7deg)}
+.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#075e53e8;color:#fff;padding:7px 12px;border-radius:999px;font-size:13px;pointer-events:none;opacity:.92}
+@media (max-width:760px){.stage{padding:8px} .book{display:block} .page{margin:auto;max-height:calc(100vh - 150px)} .page.left{display:none} .title{width:100%;flex-basis:100%} .hint{display:none}}
+@media (prefers-reduced-motion:reduce){.page{transition:none}}
+</style>
+<div class="toolbar" role="toolbar" aria-label="Comandi del libro">
+ <div class="title">La Bussola della sostenibilità - Nota metodologica</div>
+ <button id="first" type="button" title="Prima pagina">|&lt;</button>
+ <button id="prev" type="button" title="Pagina precedente">&lt; Indietro</button>
+ <span class="counter">Pagina <input id="pageInput" class="pageInput" type="number" min="1" aria-label="Numero pagina"> di <span id="total"></span></span>
+ <button id="next" type="button" title="Pagina successiva">Avanti &gt;</button>
+ <button id="last" type="button" title="Ultima pagina">&gt;|</button>
+ <button id="full" type="button">Schermo intero</button>
+</div>
+<div class="stage"><div id="book" class="book" aria-live="polite"><div id="left" class="page left"><img alt=""></div><div id="right" class="page right"><img alt=""></div><div class="hint">Usa i pulsanti, le frecce della tastiera o clicca sui lati</div></div></div>
+<script>
+(()=>{
+const root=document.getElementById('flipbook-app'), pages=["pages/page-01.jpg", "pages/page-02.jpg", "pages/page-03.jpg", "pages/page-04.jpg", "pages/page-05.jpg", "pages/page-06.jpg", "pages/page-07.jpg", "pages/page-08.jpg", "pages/page-09.jpg", "pages/page-10.jpg", "pages/page-11.jpg", "pages/page-12.jpg", "pages/page-13.jpg", "pages/page-14.jpg", "pages/page-15.jpg", "pages/page-16.jpg", "pages/page-17.jpg", "pages/page-18.jpg", "pages/page-19.jpg", "pages/page-20.jpg", "pages/page-21.jpg", "pages/page-22.jpg", "pages/page-23.jpg", "pages/page-24.jpg", "pages/page-25.jpg", "pages/page-26.jpg", "pages/page-27.jpg", "pages/page-28.jpg", "pages/page-29.jpg", "pages/page-30.jpg", "pages/page-31.jpg", "pages/page-32.jpg", "pages/page-33.jpg"]; let current=0; const mobile=()=>matchMedia('(max-width:760px)').matches;
+const L=document.getElementById('left'),R=document.getElementById('right'), inp=document.getElementById('pageInput'); document.getElementById('total').textContent=pages.length; inp.max=pages.length;
+function size(){const img=(mobile()?R:L).querySelector('img'); const ratio=1/1.414; let h=Math.min(innerHeight-(mobile()?160:125),900),w=h*ratio;if(!mobile())w=Math.min(w,(innerWidth-45)/2);else w=Math.min(w,innerWidth-18);h=w/ratio;[L,R].forEach(x=>{x.style.width=w+'px';x.style.height=h+'px'})}
+function show(){const one=mobile(); let li=one?-1:(current%2===0?current-1:current), ri=one?current:(current%2===0?current:current+1); const set=(el,i)=>{const im=el.querySelector('img'); el.style.visibility=(i>=0&&i<pages.length)?'visible':'hidden'; if(i>=0&&i<pages.length){im.src=pages[i];im.alt='Pagina '+(i+1)}};set(L,li);set(R,ri);inp.value=current+1;document.getElementById('prev').disabled=current===0;document.getElementById('first').disabled=current===0;document.getElementById('next').disabled=current>=pages.length-1;document.getElementById('last').disabled=current>=pages.length-1;size()}
+function go(n,dir){n=Math.max(0,Math.min(pages.length-1,n));if(n===current)return;const target=dir<0?L:R;target.classList.add('turning');setTimeout(()=>{current=n;show();target.classList.remove('turning')},140)}
+document.getElementById('prev').onclick=()=>go(current-(mobile()?1:2),-1);document.getElementById('next').onclick=()=>go(current+(mobile()?1:2),1);document.getElementById('first').onclick=()=>go(0,-1);document.getElementById('last').onclick=()=>go(pages.length-1,1);
+inp.addEventListener('change',()=>go((parseInt(inp.value)||1)-1,parseInt(inp.value)-1<current?-1:1));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(current-(mobile()?1:2),-1);if(e.key==='ArrowRight')go(current+(mobile()?1:2),1)});document.getElementById('book').addEventListener('click',e=>{if(e.clientX<innerWidth/2)go(current-(mobile()?1:2),-1);else go(current+(mobile()?1:2),1)});document.getElementById('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen();addEventListener('resize',()=>{show()});show();
+})();
+</script></div>
